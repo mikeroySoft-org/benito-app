@@ -43,7 +43,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apps=(/Applications/Xcode_26*.app)
+          if (( ${#apps[@]} == 0 )); then
+            echo "No Xcode 26 at /Applications/Xcode_26*.app. Installed:" >&2
+            ls -d /Applications/Xcode*.app >&2 || true
+            exit 1
+          fi
+          xcode="$(printf '%s\n' "${apps[@]}" | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+          echo "Selected $xcode"
+          xcodebuild -version
       - name: BenitoKit tests
         working-directory: packages/BenitoKit
         run: swift test
@@ -66,14 +78,28 @@ jobs:
       - name: Build for Simulator (no signing team)
         working-directory: apps/Benito
         run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/xcodebuild-ios-sim.log"
+          set +e
           xcodebuild build \
             -project Benito.xcodeproj -scheme Benito \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM= \
-            | tail -n 50
+            >"$log" 2>&1
+          status=$?
+          set -e
+          if [[ "$status" -ne 0 ]]; then
+            echo "xcodebuild failed with exit $status" >&2
+            grep -E 'error:|fatal error:|\*\* BUILD FAILED \*\*' "$log" >&2 || true
+            echo "--- last 80 lines ---" >&2
+            tail -n 80 "$log" >&2
+            exit "$status"
+          fi
+          tail -n 50 "$log"
       - name: Build Watch for Simulator (no signing team)
         working-directory: apps/Benito
         run: |
+          set -euo pipefail
           xcodebuild build \
             -project Benito.xcodeproj -scheme BenitoWatch \
             -destination 'generic/platform=watchOS Simulator' \
@@ -85,7 +111,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apps=(/Applications/Xcode_26*.app)
+          if (( ${#apps[@]} == 0 )); then
+            echo "No Xcode 26 at /Applications/Xcode_26*.app. Installed:" >&2
+            ls -d /Applications/Xcode*.app >&2 || true
+            exit 1
+          fi
+          xcode="$(printf '%s\n' "${apps[@]}" | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+          echo "Selected $xcode"
+          xcodebuild -version
       - uses: actions/cache@v4
         with:
           path: |
@@ -106,6 +144,7 @@ jobs:
         env:
           BENITO_BONJOUR: "0"
         run: |
+          set -euo pipefail
           xcodegen generate
           xcodebuild build \
             -project BenitoServer.xcodeproj -scheme BenitoServer \
