@@ -2,6 +2,8 @@
 
 Rust (axum) + SQLite sync API for Benito. One binary, one DB file.
 
+See the [Server API reference](../docs/server-api.md) for every public route, method, and authentication requirement.
+
 ## Local run
 
 ```bash
