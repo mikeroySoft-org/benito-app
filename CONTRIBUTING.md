@@ -12,7 +12,7 @@ Thanks for helping. Benito is a free, self-hosted baby tracker. There is no comp
 
 ## Set up
 
-You need a Mac with Xcode 16 or later for the apps, and Rust (stable) for the server.
+You need a Mac with Xcode 26 for the apps (the iOS app uses the iOS 26 SDK), and Rust (stable) for the server.
 
 ```bash
 # Server
