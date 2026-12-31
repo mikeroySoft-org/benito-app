@@ -35,6 +35,7 @@ run = ["scripts/gate-env.sh", ".", "sh", "-c", "(cd server && cargo build --lock
 
 [[gate.check]]
 name = "benitokit-tests"
+swift_package = "packages/BenitoKit"
 run = ["scripts/gate-env.sh", "packages/BenitoKit", "swift", "test"]
 
 [[gate.check]]
