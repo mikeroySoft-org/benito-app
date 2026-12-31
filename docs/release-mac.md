@@ -8,7 +8,7 @@ The source stays MIT. A copy built from source has no update key, never checks t
 
 Do this once on the Mac that cuts releases.
 
-1. **Tools.** Xcode 16 or later, `brew install xcodegen`, and Rust from <https://rustup.rs> with both Mac targets:
+1. **Tools.** Xcode 26, `brew install xcodegen`, and Rust from <https://rustup.rs> with both Mac targets:
 
    ```bash
    rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -184,7 +184,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Select Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apps=(/Applications/Xcode_26*.app)
+          if (( ${#apps[@]} == 0 )); then
+            echo "No Xcode 26 at /Applications/Xcode_26*.app. Installed:" >&2
+            ls -d /Applications/Xcode*.app >&2 || true
+            exit 1
+          fi
+          xcode="$(printf '%s\n' "${apps[@]}" | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+          echo "Selected $xcode"
+          xcodebuild -version
 
       - name: Install tools
         run: |

@@ -50,12 +50,12 @@ The LAN listener is plain HTTP, so only enable it on a network you trust (see [S
 
 ### 3. Install the app
 
-Benito isn't on the App Store yet, so build it with Xcode 16 or later:
+Get **[Benito: Baby Tracker](https://apps.apple.com/app/id6838921745)** free on the App Store, or build it yourself with Xcode 26 (the app uses the iOS 26 SDK):
 
 ```bash
 brew install xcodegen
 cp apps/Benito/Config/Local.xcconfig.example apps/Benito/Config/Local.xcconfig
-# edit Local.xcconfig: your Apple Developer team id, a bundle prefix you own, your child's name for Siri
+# edit Local.xcconfig: your Apple Developer team id and a bundle prefix you own; optionally BENITO_SIRI_NAME as an extra Siri app name
 cd apps/Benito && xcodegen generate && open Benito.xcodeproj
 ```
 

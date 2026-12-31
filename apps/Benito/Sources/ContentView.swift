@@ -245,6 +245,7 @@ final class AppModel {
         deleteStoredToken()
         forgetDeviceId()
         tearDownSession()
+        BenitoShortcutRefresh.publish(id: nil, name: nil)
         childId = nil
         babyState = nil
         timeline = []
@@ -300,14 +301,15 @@ final class AppModel {
             Task { await mem.setRefetcher(refetcher) }
         }
         #endif
-        // Phase 1: sandbox ActivityKit update tokens → server (APNs send stays off until .p8 env).
+        // Register the APNs environment this binary is signed for (sandbox for Xcode
+        // development, production for App Store / TestFlight).
         LiveActivityController.shared.setPushTokenHandler { [weak self] token, activityId in
             guard let self, let api = self.api else { return }
             Task {
                 do {
                     try await api.registerLiveActivityToken(
                         token: token,
-                        apnsEnv: "sandbox",
+                        apnsEnv: ApnsEnvironment.current.tokenEnvironment,
                         activityId: activityId
                     )
                     BenitoLog.ui.notice("liveActivity token registered activity=\(activityId, privacy: .public)")
@@ -371,6 +373,7 @@ final class AppModel {
             hasFamily = true
             inviteCode = res.inviteCode
             try await store.upsertChild(res.child)
+            BenitoShortcutRefresh.publish(id: res.child.id, name: res.child.name)
             status = "Family created. Invite: \(res.inviteCode)"
             await refreshState()
             connectSync()
@@ -436,6 +439,7 @@ final class AppModel {
         dailySummary = nil
         nursingLive = nil
         try? await store.replaceChildren([])
+        BenitoShortcutRefresh.publish(id: nil, name: nil)
         status = "Left family"
     }
 
@@ -497,8 +501,7 @@ final class AppModel {
         password = ""
         lastExportSummary = ""
         exportShareItem = nil
-        UserDefaults.standard.removeObject(forKey: BenitoIntentBackend.childIdKey)
-        UserDefaults.standard.removeObject(forKey: BenitoIntentBackend.childNameKey)
+        BenitoShortcutRefresh.publish(id: nil, name: nil)
     }
 
     func refreshMe() async {
@@ -511,6 +514,9 @@ final class AppModel {
             if let first = me.children.first {
                 childId = first.id
                 childName = first.name
+                BenitoShortcutRefresh.publish(id: first.id, name: first.name)
+            } else {
+                BenitoShortcutRefresh.publish(id: nil, name: nil)
             }
             hasFamily = me.family != nil
             role = me.role
