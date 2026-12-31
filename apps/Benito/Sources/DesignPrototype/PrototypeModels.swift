@@ -11,6 +11,7 @@ struct PrototypeGlance: Equatable {
     var sinceLastDiaper: TimeInterval?
     var diaperSubtype: String?       // wet / dirty / both
     var sinceLastMedicine: TimeInterval?
+    var lastMedicineAt: Date?
     var medicineLabel: String?       // e.g. "Vitamin D"
     var medicineDetail: String?      // e.g. "1 ml"
     var isAsleep: Bool
@@ -130,6 +131,7 @@ enum PrototypeGlanceBuilder {
             sinceLastDiaper: 48 * 60,
             diaperSubtype: "wet",
             sinceLastMedicine: 10 * 3600,
+            lastMedicineAt: now.addingTimeInterval(-10 * 3600),
             medicineLabel: "Vitamin D",
             medicineDetail: "1 ml",
             isAsleep: false,
@@ -250,6 +252,7 @@ enum PrototypeGlanceBuilder {
             sinceLastDiaper: diaper.map { now.timeIntervalSince($0.startedAt) },
             diaperSubtype: diaper?.subtype,
             sinceLastMedicine: medicine.map { now.timeIntervalSince($0.startedAt) },
+            lastMedicineAt: medicine?.startedAt,
             medicineLabel: medicine?.subtype,
             medicineDetail: medicineDetail,
             isAsleep: isAsleep,

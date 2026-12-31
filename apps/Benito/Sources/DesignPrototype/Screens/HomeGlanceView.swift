@@ -316,8 +316,7 @@ struct HomeGlanceView: View {
                     accent: DesignTokens.sleep
                 )
             }
-            // Only show Medicine after at least one dose has been logged.
-            if glance.sinceLastMedicine != nil {
+            if HomeMedicineCard.isVisible(lastDoseAt: glance.lastMedicineAt, now: .now) {
                 GlanceMiniCard(
                     title: "Medicine",
                     tickingValue: { date in
